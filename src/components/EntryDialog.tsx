@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -106,7 +107,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="surface-card sm:max-w-md">
+      <DialogContent className="system-window sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl font-extrabold">
             {entry ? "Editar lançamento" : "Novo lançamento"}
@@ -171,6 +172,18 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           </div>
 
           <div className="space-y-2">
+            <Label htmlFor="note">Nota / reflexão (opcional)</Label>
+            <Textarea
+              id="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              placeholder="Por que gastei isso? Como me senti?"
+              maxLength={1000}
+            />
+          </div>
+
+          <div className="space-y-2">
             <Label htmlFor="date">Data</Label>
             <Input
               id="date"
@@ -179,6 +192,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
+
 
           <Button
             variant="brand"
