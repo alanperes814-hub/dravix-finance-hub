@@ -114,14 +114,18 @@ export function PinGate({ hasPin, onUnlocked, onSignOut }: Props) {
       ? "Digite seu PIN"
       : step === "create"
         ? "Crie seu PIN"
-        : "Confirme seu PIN";
+        : step === "reset"
+          ? "Recuperar acesso"
+          : "Confirme seu PIN";
 
   const subtitle =
     step === "verify"
       ? "Camada extra de segurança do seu Diário Financeiro."
       : step === "create"
         ? "Escolha 4 dígitos que só você sabe."
-        : "Repita os 4 dígitos para confirmar.";
+        : step === "reset"
+          ? "Confirme a senha da sua conta para criar um novo PIN."
+          : "Repita os 4 dígitos para confirmar.";
 
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"];
 
