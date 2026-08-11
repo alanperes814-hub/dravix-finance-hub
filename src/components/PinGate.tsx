@@ -64,10 +64,11 @@ export function PinGate({ hasPin, onUnlocked, onSignOut }: Props) {
   }, [step]);
 
   useEffect(() => {
-    if (value.length !== 4 || busy) return;
+    if (step === "reset" || value.length !== 4 || busy) return;
     void submit(value);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [value, step]);
+
 
   async function submit(pin: string) {
     setBusy(true);
