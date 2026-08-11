@@ -51,6 +51,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Alimentação");
   const [description, setDescription] = useState("");
+  const [note, setNote] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
 
@@ -60,6 +61,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
     setAmount(entry ? String(entry.amount) : "");
     setCategory(entry?.category ?? "Alimentação");
     setDescription(entry?.description ?? "");
+    setNote(entry?.note ?? "");
     setDate(entry?.entry_date ?? new Date().toISOString().slice(0, 10));
   }, [open, entry]);
 
@@ -68,6 +70,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
       amount: Number(amount.replace(",", ".")),
       category,
       description,
+      note,
       entry_date: date,
     });
     if (!parsed.success) {
@@ -82,7 +85,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           .update({ type, ...parsed.data })
           .eq("id", entry.id);
         if (error) throw error;
-        toast.success("Lançamento atualizado");
+        onSaved(false);
       } else {
         const { data: userData } = await supabase.auth.getUser();
         const userId = userData.user?.id;
@@ -91,9 +94,8 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           .from("entries")
           .insert({ user_id: userId, type, ...parsed.data });
         if (error) throw error;
-        toast.success("Lançamento registrado");
+        onSaved(true);
       }
-      onSaved();
       onOpenChange(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível salvar");
