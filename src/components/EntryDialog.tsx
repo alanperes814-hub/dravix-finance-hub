@@ -27,6 +27,7 @@ export type EntryRow = {
   amount: number;
   category: string;
   description: string;
+  note: string;
   entry_date: string;
 };
 
@@ -34,13 +35,14 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   entry: EntryRow | null;
-  onSaved: () => void;
+  onSaved: (created: boolean) => void;
 };
 
 const schema = z.object({
   amount: z.number().positive("Informe um valor maior que zero"),
   category: z.string().trim().min(1).max(40),
   description: z.string().trim().max(140),
+  note: z.string().trim().max(1000),
   entry_date: z.string().min(10),
 });
 

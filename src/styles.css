@@ -155,3 +155,47 @@
 @utility glow-ring {
   box-shadow: var(--shadow-glow);
 }
+
+/* Janela de sistema estilo RPG (Solo Leveling) */
+@utility system-window {
+  position: relative;
+  background:
+    linear-gradient(160deg, oklch(0.24 0.06 250 / 88%), oklch(0.15 0.05 262 / 92%));
+  border: 1px solid oklch(0.72 0.15 235 / 55%);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 0 0 1px oklch(0.72 0.15 235 / 12%),
+    0 0 26px -6px oklch(0.72 0.15 235 / 45%),
+    inset 0 0 40px -22px oklch(0.8 0.14 230 / 80%);
+  backdrop-filter: blur(14px);
+}
+
+@utility system-corner {
+  position: relative;
+}
+
+@utility xp-bar {
+  background: linear-gradient(90deg, oklch(0.82 0.13 220), oklch(0.62 0.18 250));
+  box-shadow: 0 0 18px -2px oklch(0.75 0.15 235 / 80%);
+}
+
+@utility text-system {
+  color: oklch(0.85 0.11 225);
+  text-shadow: 0 0 14px oklch(0.75 0.15 235 / 55%);
+}
+
+@keyframes system-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-system-in {
+  animation: system-in 260ms ease-out both;
+}
+
