@@ -28,11 +28,36 @@ function PinDots({ value }: { value: string }) {
 }
 
 export function PinGate({ hasPin, onUnlocked, onSignOut }: Props) {
-  const [step, setStep] = useState<"create" | "confirm" | "verify">(hasPin ? "verify" : "create");
+  const [step, setStep] = useState<"create" | "confirm" | "verify" | "reset">(
+    hasPin ? "verify" : "create",
+  );
   const [value, setValue] = useState("");
   const [first, setFirst] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  async function confirmPassword() {
+    const { data: userData } = await supabase.auth.getUser();
+    const email = userData.user?.email;
+    if (!email) {
+      toast.error("Sessão expirada. Entre novamente.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) {
+      toast.error("Senha incorreta.");
+      return;
+    }
+    setPassword("");
+    setFirst("");
+    setValue("");
+    setStep("create");
+    toast.success("Identidade confirmada. Crie um novo PIN.");
+  }
+
 
   useEffect(() => {
     inputRef.current?.focus();
