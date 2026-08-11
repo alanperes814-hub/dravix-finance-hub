@@ -1,10 +1,7 @@
 import { Pencil, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Button as _B } from "@/components/ui/button";
 import type { EntryRow } from "@/components/EntryDialog";
 import { brl } from "@/lib/finance";
-
-void _B;
 
 type Props = {
   entries: EntryRow[];
@@ -78,7 +75,7 @@ export function LedgerTab({ entries, totals, onEdit, onRemove }: Props) {
                   </div>
                 </div>
                 {e.note && (
-                  <p className="mt-3 border-l-2 border-primary/40 pl-4 text-sm font-medium italic-none leading-6 text-muted-foreground">
+                  <p className="mt-3 border-l-2 border-primary/40 pl-4 text-sm font-medium leading-6 text-muted-foreground">
                     {e.note}
                   </p>
                 )}
