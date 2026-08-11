@@ -172,7 +172,18 @@ function DiarioPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, game.state]);
 
-  if (!profileLoaded) return <div className="min-h-screen" />;
+  if (!profileLoaded)
+    return (
+      <main className="flex min-h-screen items-center justify-center px-5">
+        <div className="system-window px-8 py-10 text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.32em] text-primary">
+            Dravix · Sistema
+          </p>
+          <p className="mt-3 animate-pulse text-lg font-extrabold">Sincronizando status...</p>
+        </div>
+      </main>
+    );
+
 
   if (!unlocked) {
     return (
