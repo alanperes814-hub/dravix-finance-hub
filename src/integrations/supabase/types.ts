@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          achievement_key: string
+          id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_key: string
+          id?: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_key?: string
+          id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       entries: {
         Row: {
           amount: number
@@ -22,6 +43,7 @@ export type Database = {
           description: string
           entry_date: string
           id: string
+          note: string
           type: Database["public"]["Enums"]["entry_type"]
           updated_at: string
           user_id: string
@@ -33,6 +55,7 @@ export type Database = {
           description?: string
           entry_date?: string
           id?: string
+          note?: string
           type?: Database["public"]["Enums"]["entry_type"]
           updated_at?: string
           user_id: string
@@ -44,9 +67,85 @@ export type Database = {
           description?: string
           entry_date?: string
           id?: string
+          note?: string
           type?: Database["public"]["Enums"]["entry_type"]
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      journal: {
+        Row: {
+          body: string
+          created_at: string
+          entry_date: string
+          id: string
+          mood: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          mood?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          mood?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      player_state: {
+        Row: {
+          attr_consistencia: number
+          attr_disciplina: number
+          attr_impulso: number
+          attr_visao: number
+          best_streak: number
+          created_at: string
+          last_log_date: string | null
+          streak: number
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          attr_consistencia?: number
+          attr_disciplina?: number
+          attr_impulso?: number
+          attr_visao?: number
+          best_streak?: number
+          created_at?: string
+          last_log_date?: string | null
+          streak?: number
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          attr_consistencia?: number
+          attr_disciplina?: number
+          attr_impulso?: number
+          attr_visao?: number
+          best_streak?: number
+          created_at?: string
+          last_log_date?: string | null
+          streak?: number
+          updated_at?: string
+          user_id?: string
+          xp?: number
         }
         Relationships: []
       }
@@ -71,6 +170,33 @@ export type Database = {
           id?: string
           pin_hash?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      quest_log: {
+        Row: {
+          created_at: string
+          id: string
+          quest_date: string
+          quest_key: string
+          user_id: string
+          xp_awarded: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          quest_date?: string
+          quest_key: string
+          user_id: string
+          xp_awarded?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          quest_date?: string
+          quest_key?: string
+          user_id?: string
+          xp_awarded?: number
         }
         Relationships: []
       }

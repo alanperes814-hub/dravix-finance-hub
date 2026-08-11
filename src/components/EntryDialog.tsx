@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -27,6 +28,7 @@ export type EntryRow = {
   amount: number;
   category: string;
   description: string;
+  note: string;
   entry_date: string;
 };
 
@@ -34,13 +36,14 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   entry: EntryRow | null;
-  onSaved: () => void;
+  onSaved: (created: boolean) => void;
 };
 
 const schema = z.object({
   amount: z.number().positive("Informe um valor maior que zero"),
   category: z.string().trim().min(1).max(40),
   description: z.string().trim().max(140),
+  note: z.string().trim().max(1000),
   entry_date: z.string().min(10),
 });
 
@@ -49,6 +52,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Alimentação");
   const [description, setDescription] = useState("");
+  const [note, setNote] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
 
@@ -58,6 +62,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
     setAmount(entry ? String(entry.amount) : "");
     setCategory(entry?.category ?? "Alimentação");
     setDescription(entry?.description ?? "");
+    setNote(entry?.note ?? "");
     setDate(entry?.entry_date ?? new Date().toISOString().slice(0, 10));
   }, [open, entry]);
 
@@ -66,6 +71,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
       amount: Number(amount.replace(",", ".")),
       category,
       description,
+      note,
       entry_date: date,
     });
     if (!parsed.success) {
@@ -80,7 +86,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           .update({ type, ...parsed.data })
           .eq("id", entry.id);
         if (error) throw error;
-        toast.success("Lançamento atualizado");
+        onSaved(false);
       } else {
         const { data: userData } = await supabase.auth.getUser();
         const userId = userData.user?.id;
@@ -89,9 +95,8 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           .from("entries")
           .insert({ user_id: userId, type, ...parsed.data });
         if (error) throw error;
-        toast.success("Lançamento registrado");
+        onSaved(true);
       }
-      onSaved();
       onOpenChange(false);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível salvar");
@@ -102,7 +107,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="surface-card sm:max-w-md">
+      <DialogContent className="system-window sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-2xl font-extrabold">
             {entry ? "Editar lançamento" : "Novo lançamento"}
@@ -167,6 +172,18 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
           </div>
 
           <div className="space-y-2">
+            <Label htmlFor="note">Nota / reflexão (opcional)</Label>
+            <Textarea
+              id="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              placeholder="Por que gastei isso? Como me senti?"
+              maxLength={1000}
+            />
+          </div>
+
+          <div className="space-y-2">
             <Label htmlFor="date">Data</Label>
             <Input
               id="date"
@@ -175,6 +192,7 @@ export function EntryDialog({ open, onOpenChange, entry, onSaved }: Props) {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
+
 
           <Button
             variant="brand"
