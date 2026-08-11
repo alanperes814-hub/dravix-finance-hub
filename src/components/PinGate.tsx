@@ -136,6 +136,8 @@ export function PinGate({ hasPin, onUnlocked, onSignOut }: Props) {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-brand glow-ring">
             {step === "verify" ? (
               <Lock className="h-6 w-6 text-primary-foreground" />
+            ) : step === "reset" ? (
+              <KeyRound className="h-6 w-6 text-primary-foreground" />
             ) : (
               <ShieldCheck className="h-6 w-6 text-primary-foreground" />
             )}
@@ -143,42 +145,93 @@ export function PinGate({ hasPin, onUnlocked, onSignOut }: Props) {
           <h1 className="mt-6 text-2xl font-extrabold">{title}</h1>
           <p className="mt-2 text-sm font-medium text-muted-foreground">{subtitle}</p>
 
-          <div className="mt-8">
-            <PinDots value={value} />
-          </div>
+          {step === "reset" ? (
+            <div className="mt-8 space-y-3 text-left">
+              <Input
+                type="password"
+                autoComplete="current-password"
+                placeholder="Senha da conta"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && password.length >= 6) void confirmPassword();
+                }}
+              />
+              <Button
+                variant="brand"
+                size="lg"
+                className="w-full"
+                disabled={busy || password.length < 6}
+                onClick={() => void confirmPassword()}
+              >
+                {busy ? "Confirmando..." : "Confirmar senha"}
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full text-muted-foreground"
+                onClick={() => {
+                  setPassword("");
+                  setValue("");
+                  setStep("verify");
+                }}
+              >
+                Voltar
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div className="mt-8">
+                <PinDots value={value} />
+              </div>
 
-          <input
-            ref={inputRef}
-            className="sr-only"
-            inputMode="numeric"
-            value={value}
-            onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
-          />
+              <input
+                ref={inputRef}
+                className="sr-only"
+                inputMode="numeric"
+                value={value}
+                onChange={(e) => setValue(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              />
 
-          <div className="mt-9 grid grid-cols-3 gap-3">
-            {digits.map((d, i) =>
-              d === "" ? (
-                <span key={i} />
-              ) : (
-                <button
-                  key={i}
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    setValue((v) => (d === "⌫" ? v.slice(0, -1) : (v + d).slice(0, 4)))
-                  }
-                  className="h-14 rounded-2xl border border-border bg-card/50 text-xl font-bold transition-all hover:bg-accent active:scale-95 disabled:opacity-50"
-                >
-                  {d}
-                </button>
-              ),
-            )}
-          </div>
+              <div className="mt-9 grid grid-cols-3 gap-3">
+                {digits.map((d, i) =>
+                  d === "" ? (
+                    <span key={i} />
+                  ) : (
+                    <button
+                      key={i}
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        setValue((v) => (d === "⌫" ? v.slice(0, -1) : (v + d).slice(0, 4)))
+                      }
+                      className="h-14 rounded-2xl border border-border bg-card/50 text-xl font-bold transition-all hover:bg-accent active:scale-95 disabled:opacity-50"
+                    >
+                      {d}
+                    </button>
+                  ),
+                )}
+              </div>
+            </>
+          )}
         </div>
 
-        <Button variant="ghost" className="mt-6 text-muted-foreground" onClick={onSignOut}>
+        {step === "verify" && (
+          <Button
+            variant="ghost"
+            className="mt-4 w-full text-muted-foreground"
+            onClick={() => {
+              setValue("");
+              setStep("reset");
+            }}
+          >
+            Esqueci meu PIN
+          </Button>
+        )}
+
+        <Button variant="ghost" className="mt-2 text-muted-foreground" onClick={onSignOut}>
           Sair da conta
         </Button>
+
       </div>
     </main>
   );
