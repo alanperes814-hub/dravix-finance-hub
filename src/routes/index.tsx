@@ -54,10 +54,9 @@ function Index() {
           <Link to="/auth">Criar minha conta</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
-          <Link to="/auth" search={{ mode: "login" }}>
-            Já tenho conta
-          </Link>
+          <Link to="/auth">Já tenho conta</Link>
         </Button>
+
       </div>
 
       <div className="mt-16 grid w-full gap-4 sm:grid-cols-3">
