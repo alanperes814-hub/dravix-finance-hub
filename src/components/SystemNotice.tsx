@@ -30,7 +30,7 @@ export function SystemNotice({ kind = "quest", title, lines }: Props) {
 }
 
 export function systemToast(kind: Props["kind"], title: string, lines: string[] = []) {
-  toast.custom(() => <SystemNotice kind={kind} title={title} lines={lines} />, {
+  toast.custom(() => <SystemNotice kind={kind ?? "quest"} title={title} lines={lines} />, {
     duration: 4200,
   });
 }
