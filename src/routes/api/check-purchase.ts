@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const PURCHASE_ENDPOINT = "https://dravix-member-portal.vercel.app/api/check-purchase";
+// The member portal is the single source of truth for Dravix purchase access.
+// Use the real Dravix production domain, not a Vercel project alias.
+const PURCHASE_ENDPOINT = "https://www.dravix.com.br/api/check-purchase";
 
 function json(data: unknown, status = 200) {
   return Response.json(data, {
@@ -21,9 +23,6 @@ export const Route = createFileRoute("/api/check-purchase")({
             return json({ entitled: false, message: "E-mail inválido." }, 400);
           }
 
-          // Use the central Dravix member portal as the single source of truth
-          // for purchase entitlement. This avoids requiring the sensitive
-          // Supabase service-role key in the Finance app's Vercel environment.
           const response = await fetch(PURCHASE_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
