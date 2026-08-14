@@ -26,10 +26,13 @@ const signUpSchema = z.object({
 });
 
 async function hasActivePurchase(email: string) {
-  const { data, error } = await supabase.functions.invoke("check-purchase", {
-    body: { email: email.trim().toLowerCase() },
+  const response = await fetch("/api/check-purchase", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: email.trim().toLowerCase() }),
   });
-  if (error) throw error;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data?.message ?? "Não foi possível validar a compra.");
   return data?.entitled === true;
 }
 
@@ -87,10 +90,7 @@ function AuthPage() {
           return;
         }
 
-        const { error } = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
+        const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
         sessionStorage.setItem("dravix_pin_unlocked", "0");
         navigate({ to: "/diario", replace: true });
