@@ -21,13 +21,13 @@ export const Route = createFileRoute("/_authenticated")({
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.entitled !== true) {
         await supabase.auth.signOut();
-        throw redirect({ to: "/auth", search: { reason: "purchase-required" } });
+        throw redirect({ to: "/auth" });
       }
     } catch (error) {
       if (error && typeof error === "object" && "isRedirect" in error) throw error;
       console.error("[Access] purchase validation failed", error);
       await supabase.auth.signOut();
-      throw redirect({ to: "/auth", search: { reason: "purchase-required" } });
+      throw redirect({ to: "/auth" });
     }
 
     return { user: data.user };
