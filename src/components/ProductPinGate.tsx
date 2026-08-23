@@ -4,17 +4,104 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
-const API = "https://okdvshuhkqrscpwcmqat.supabase.co/functions/v1/product-pin";
-const call = async (body: unknown, token?: string) => { const r = await fetch(API,{method:"POST",headers:{"content-type":"application/json",...(token?{Authorization:`Bearer ${token}`}:{})},body:JSON.stringify(body)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.message||"Não foi possível continuar."); return d; };
-
 export function ProductPinGate({ children }: { children: React.ReactNode }) {
-  const [ready,setReady]=useState(false); const [hasPin,setHasPin]=useState(false); const [email,setEmail]=useState(""); const [pin,setPin]=useState(""); const [confirm,setConfirm]=useState(""); const [creating,setCreating]=useState(false); const [recovering,setRecovering]=useState(false);
-  useEffect(()=>{let mounted=true; const init=async()=>{const {data}=await supabase.auth.getUser(); const e=data.user?.email?.trim().toLowerCase(); if(!e){if(mounted)setReady(true);return} if(mounted)setEmail(e); try{const s=await call({action:"status",email:e});if(mounted)setHasPin(s.hasPin)}catch{} const recovery=new URLSearchParams(window.location.search).get("reset_pin")==="1"; if(recovery&&mounted)setRecovering(true); if(mounted)setReady(true)}; init(); const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"&&session&&mounted)setRecovering(true)}); return()=>{mounted=false;subscription.unsubscribe()};},[]);
-  if(!ready)return null;
-  const unlocked=sessionStorage.getItem("dravix_pin_unlocked")==="1";
-  if(unlocked&&!recovering)return <>{children}</>;
-  async function unlock(){try{await call({action:"verify",email,pin});sessionStorage.setItem("dravix_pin_unlocked","1");location.reload()}catch(e){toast.error(e instanceof Error?e.message:"PIN incorreto")}}
-  async function create(){if(!/^\d{4}$/.test(pin)||pin!==confirm){toast.error(pin!==confirm?"Os PINs não conferem.":"O PIN precisa ter exatamente 4 dígitos.");return}setCreating(true);try{await call({action:recovering?"set-after-recovery":"create",email,pin,recovery:recovering});sessionStorage.setItem("dravix_pin_unlocked","1");window.history.replaceState({},"",window.location.pathname);location.reload()}catch(e){toast.error(e instanceof Error?e.message:"Não foi possível salvar o PIN")}finally{setCreating(false)}}
-  async function forgot(){const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"?reset_pin=1"});if(error)toast.error(error.message);else toast.success("Enviamos o link de recuperação para seu e-mail.")}
-  return <main className="flex min-h-screen items-center justify-center px-5 py-14"><div className="surface-card w-full max-w-md p-8"><div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">🔐</div><h1 className="text-center text-2xl font-extrabold">{recovering?"Recuperar senha":hasPin?"Digite sua senha":"Crie sua senha"}</h1><p className="mt-2 text-center text-sm text-muted-foreground">{recovering?"Crie uma nova senha de 4 dígitos para voltar a acessar o Diário Financeiro.":hasPin?"Use sua senha de 4 dígitos para acessar o Diário Financeiro.":"Depois da validação da compra, crie uma senha de 4 dígitos. Ela será usada nos próximos acessos."}</p><Input className="mt-6 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="••••" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,"").slice(0,4))}/>{(!hasPin||recovering)&&<Input className="mt-3 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="Confirme a senha" value={confirm} onChange={e=>setConfirm(e.target.value.replace(/\D/g,"").slice(0,4))}/>}<Button className="mt-4 w-full" size="lg" variant="brand" disabled={creating||pin.length!==4||((!hasPin||recovering)&&confirm.length!==4)} onClick={recovering||!hasPin?create:unlock}>{recovering?"Salvar nova senha":hasPin?"Entrar":"Criar senha"}</Button>{hasPin&&!recovering&&<button className="mt-4 w-full text-sm font-semibold text-primary" onClick={forgot}>Recuperar senha</button>}<p className="mt-5 text-center text-xs text-muted-foreground">E-mail: {email}</p></div></main>;
+  const [ready, setReady] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+  const [email, setEmail] = useState("");
+  const [pin, setPin] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const init = async () => {
+      const { data } = await supabase.auth.getUser();
+      const userEmail = data.user?.email?.trim().toLowerCase() ?? "";
+      if (mounted) setEmail(userEmail);
+      const { data: profile } = userEmail
+        ? await supabase.from("profiles").select("pin_hash").eq("id", data.user?.id ?? "").maybeSingle()
+        : { data: null };
+      if (mounted) setHasPin(Boolean(profile?.pin_hash));
+      if (mounted) {
+        const recovery = new URLSearchParams(window.location.search).get("reset_pin") === "1";
+        setRecovering(recovery);
+        setReady(true);
+      }
+    };
+    void init();
+    const { data: auth } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY" && mounted) setRecovering(true);
+    });
+    return () => {
+      mounted = false;
+      auth.subscription.unsubscribe();
+    };
+  }, []);
+
+  if (!ready) return null;
+  if (sessionStorage.getItem("dravix_pin_unlocked") === "1" && !recovering) return <>{children}</>;
+
+  async function unlock() {
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("verify_pin", { _pin: pin });
+      if (error) throw error;
+      if (data !== true) throw new Error("PIN incorreto.");
+      sessionStorage.setItem("dravix_pin_unlocked", "1");
+      location.reload();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível validar o PIN.");
+      setPin("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createOrReset() {
+    if (!/^\d{4}$/.test(pin)) return toast.error("A senha precisa ter exatamente 4 dígitos.");
+    if (pin !== confirm) return toast.error("As senhas não conferem.");
+    setBusy(true);
+    try {
+      const { error } = await supabase.rpc("set_pin", { _pin: pin });
+      if (error) throw error;
+      sessionStorage.setItem("dravix_pin_unlocked", "1");
+      window.history.replaceState({}, "", window.location.pathname);
+      location.reload();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar a senha.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function forgot() {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/diario?reset_pin=1`,
+    });
+    if (error) toast.error(error.message);
+    else toast.success("Enviamos o link de recuperação para seu e-mail.");
+  }
+
+  const isReset = recovering;
+  const isCreate = !hasPin && !isReset;
+
+  return (
+    <main className="flex min-h-screen items-center justify-center px-5 py-14">
+      <div className="surface-card w-full max-w-md p-8">
+        <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">🔐</div>
+        <h1 className="text-center text-2xl font-extrabold">{isReset ? "Recuperar senha" : isCreate ? "Crie sua senha" : "Digite sua senha"}</h1>
+        <p className="mt-2 text-center text-sm text-muted-foreground">
+          {isReset ? "Crie uma nova senha de 4 dígitos para voltar a acessar o Diário Financeiro." : isCreate ? "Depois da validação da compra, crie uma senha de 4 dígitos." : "Use sua senha de 4 dígitos para acessar o Diário Financeiro."}
+        </p>
+        <Input className="mt-6 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} />
+        {(isCreate || isReset) && <Input className="mt-3 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="Confirme a senha" value={confirm} onChange={(e) => setConfirm(e.target.value.replace(/\D/g, "").slice(0, 4))} />}
+        <Button className="mt-4 w-full" size="lg" variant="brand" disabled={busy || pin.length !== 4 || ((isCreate || isReset) && confirm.length !== 4)} onClick={isCreate || isReset ? createOrReset : unlock}>
+          {isReset ? "Salvar nova senha" : isCreate ? "Criar senha" : "Entrar"}
+        </Button>
+        {!isReset && !isCreate && <button className="mt-4 w-full text-sm font-semibold text-primary" onClick={forgot}>Recuperar senha</button>}
+        <p className="mt-5 text-center text-xs text-muted-foreground">E-mail: {email}</p>
+      </div>
+    </main>
+  );
 }
