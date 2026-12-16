@@ -1,51 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The member portal is the single source of truth for Dravix purchase access.
-// Use the real Dravix production domain, not a Vercel project alias.
-const PURCHASE_ENDPOINT = "https://www.dravix.com.br/api/check-purchase";
-
-function json(data: unknown, status = 200) {
-  return Response.json(data, {
-    status,
-    headers: { "Cache-Control": "no-store" },
-  });
-}
-
+// Legacy Kiwify purchase verification is intentionally disabled.
+// Numa currently uses authenticated Free access; billing will be added later via Stripe.
 export const Route = createFileRoute("/api/check-purchase")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        try {
-          const body = await request.json().catch(() => ({}));
-          const email = String(body?.email ?? "").trim().toLowerCase();
-
-          if (!email || !email.includes("@")) {
-            return json({ entitled: false, message: "E-mail inválido." }, 400);
-          }
-
-          const response = await fetch(PURCHASE_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
-            cache: "no-store",
-          });
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            console.error("[Access] central purchase validation failed", response.status, data);
-            return json(
-              { entitled: false, message: data?.message ?? "Não foi possível validar a compra." },
-              502,
-            );
-          }
-
-          return json({ entitled: data?.entitled === true });
-        } catch (error) {
-          console.error("[Access] unexpected error", error);
-          return json({ entitled: false, message: "Não foi possível validar a compra." }, 500);
-        }
-      },
+      POST: async () => Response.json(
+        { error: "LEGACY_BILLING_DISABLED", message: "Verificação de compras desativada." },
+        { status: 410, headers: { "Cache-Control": "no-store" } },
+      ),
     },
   },
 });

@@ -1,0 +1,22 @@
+name: Numa CI
+
+on:
+  push:
+    branches: [main, numa-foundation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build
+        run: bun run build
+      - name: Lint (existing formatting debt)
+        run: bun run lint
+        continue-on-error: true

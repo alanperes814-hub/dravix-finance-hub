@@ -21,13 +21,13 @@ export const Route = createFileRoute("/_authenticated/diario")({
   component: DiarioPage,
   head: () => ({
     meta: [
-      { title: "Diário Financeiro | Dravix" },
+      { title: "Diário Financeiro | Numa" },
       {
         name: "description",
         content:
           "Diário de evolução financeira gamificado: suba de nível, complete missões diárias e registre suas reflexões sobre dinheiro.",
       },
-      { property: "og:title", content: "Diário Financeiro | Dravix" },
+      { property: "og:title", content: "Diário Financeiro | Numa" },
       {
         property: "og:description",
         content: "Suba de nível cuidando do seu dinheiro: status, missões diárias e diário pessoal.",
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_authenticated/diario")({
   }),
 });
 
-const PIN_KEY = "dravix_pin_unlocked";
+const PIN_KEY = "numa_pin_unlocked";
 
 function DiarioPage() {
   const navigate = useNavigate();
@@ -177,7 +177,7 @@ function DiarioPage() {
       <main className="flex min-h-screen items-center justify-center px-5">
         <div className="system-window px-8 py-10 text-center">
           <p className="text-xs font-bold uppercase tracking-[0.32em] text-primary">
-            Dravix · Sistema
+            Numa · Sistema
           </p>
           <p className="mt-3 animate-pulse text-lg font-extrabold">Sincronizando status...</p>
         </div>
@@ -204,7 +204,7 @@ function DiarioPage() {
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.45em] text-system">
-            Dravix · Sistema
+            Numa · Sistema
           </p>
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
             {name ? `Bem-vindo, ${name.split(" ")[0]}` : "Diário de Evolução"}

@@ -9,10 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
-    { title: "Entrar — Diário Financeiro Dravix" },
-    { name: "description", content: "Acesse sua conta do Diário Financeiro Dravix ou crie uma em segundos." },
-    { property: "og:title", content: "Entrar — Diário Financeiro Dravix" },
-    { property: "og:description", content: "Acesse sua conta do Diário Financeiro Dravix ou crie uma em segundos." },
+    { title: "Entrar — Numa" },
+    { name: "description", content: "Acesse sua conta do Numa ou crie uma em segundos." },
+    { property: "og:title", content: "Entrar — Numa" },
+    { property: "og:description", content: "Acesse sua conta do Numa ou crie uma em segundos." },
   ]}),
   component: AuthPage,
 });
@@ -22,17 +22,6 @@ const signUpSchema = z.object({
   email: z.string().trim().email("E-mail inválido").max(255),
   password: z.string().min(6, "A senha precisa ter ao menos 6 caracteres").max(72),
 });
-
-async function hasActivePurchase(email: string) {
-  const response = await fetch("/api/check-purchase", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: email.trim().toLowerCase() }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data?.message ?? "Não foi possível validar a compra.");
-  return data?.entitled === true;
-}
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -63,8 +52,6 @@ function AuthPage() {
       if (mode === "forgot") {
         const cleanEmail = email.trim().toLowerCase();
         if (!z.string().email().safeParse(cleanEmail).success) throw new Error("Informe um e-mail válido.");
-        const entitled = await hasActivePurchase(cleanEmail);
-        if (!entitled) throw new Error("Esse e-mail não possui uma compra ativa na Kiwify.");
         const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo: `${window.location.origin}/auth?reset=1`,
         });
@@ -91,8 +78,6 @@ function AuthPage() {
       if (mode === "signup") {
         const parsed = signUpSchema.safeParse({ fullName, email, password });
         if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Dados inválidos"); return; }
-        const entitled = await hasActivePurchase(parsed.data.email);
-        if (!entitled) throw new Error("Esse e-mail não possui uma compra ativa na Kiwify.");
         const { data, error } = await supabase.auth.signUp({
           email: parsed.data.email,
           password: parsed.data.password,
@@ -100,16 +85,14 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.session) {
-          sessionStorage.setItem("dravix_pin_unlocked", "0");
+          sessionStorage.setItem("numa_pin_unlocked", "0");
           navigate({ to: "/diario", replace: true });
         } else toast.success("Conta criada! Confirme seu e-mail para entrar.");
       } else {
         const cleanEmail = email.trim().toLowerCase();
-        const entitled = await hasActivePurchase(cleanEmail);
-        if (!entitled) throw new Error("Esse e-mail não possui uma compra ativa na Kiwify.");
         const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
         if (error) throw error;
-        sessionStorage.setItem("dravix_pin_unlocked", "0");
+        sessionStorage.setItem("numa_pin_unlocked", "0");
         navigate({ to: "/diario", replace: true });
       }
     } catch (err) {
@@ -122,15 +105,15 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-14">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 block text-center text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">Dravix</Link>
+        <Link to="/" className="mb-8 block text-center text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">Numa</Link>
         <div className="surface-card p-8">
           <h1 className="text-3xl font-extrabold">{title}</h1>
           <p className="mt-2 text-sm font-medium text-muted-foreground">
-            {mode === "forgot" ? "Digite o e-mail da sua compra para receber um link de redefinição." : mode === "reset" ? "Escolha uma nova senha para acessar o Diário Financeiro." : "Use o mesmo e-mail informado na compra."}
+            {mode === "forgot" ? "Digite seu e-mail para receber um link de redefinição." : mode === "reset" ? "Escolha uma nova senha para acessar o Diário Financeiro." : "Entre ou crie sua conta Numa."}
           </p>
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             {mode === "signup" && <div className="space-y-2"><Label htmlFor="name">Nome</Label><Input id="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Seu nome completo" maxLength={80}/></div>}
-            {(mode === "login" || mode === "signup" || mode === "forgot") && <div className="space-y-2"><Label htmlFor="email">E-mail da compra</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com" maxLength={255}/></div>}
+            {(mode === "login" || mode === "signup" || mode === "forgot") && <div className="space-y-2"><Label htmlFor="email">E-mail</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com" maxLength={255}/></div>}
             {mode === "signup" && <div className="space-y-2"><Label htmlFor="password">Senha</Label><Input id="password" type="password" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" maxLength={72}/></div>}
             {mode === "login" && <div className="space-y-2"><Label htmlFor="password">Senha</Label><Input id="password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" maxLength={72}/></div>}
             {mode === "reset" && <><div className="space-y-2"><Label htmlFor="new-password">Nova senha</Label><Input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="••••••••" maxLength={72}/></div><div className="space-y-2"><Label htmlFor="confirm-password">Confirmar nova senha</Label><Input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="••••••••" maxLength={72}/></div></>}
