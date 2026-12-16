@@ -40,7 +40,7 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!ready) return null;
-  if (sessionStorage.getItem("dravix_pin_unlocked") === "1" && !recovering) return <>{children}</>;
+  if (sessionStorage.getItem("numa_pin_unlocked") === "1" && !recovering) return <>{children}</>;
 
   async function unlock() {
     setBusy(true);
@@ -48,7 +48,7 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
       const { data, error } = await supabase.rpc("verify_pin", { _pin: pin });
       if (error) throw error;
       if (data !== true) throw new Error("PIN incorreto.");
-      sessionStorage.setItem("dravix_pin_unlocked", "1");
+      sessionStorage.setItem("numa_pin_unlocked", "1");
       location.reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível validar o PIN.");
@@ -59,13 +59,13 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
   }
 
   async function createOrReset() {
-    if (!/^\d{4}$/.test(pin)) return toast.error("A senha precisa ter exatamente 4 dígitos.");
-    if (pin !== confirm) return toast.error("As senhas não conferem.");
+    if (!/^\d{4}$/.test(pin)) return toast.error("O PIN precisa ter exatamente 4 dígitos.");
+    if (pin !== confirm) return toast.error("Os PINs não conferem.");
     setBusy(true);
     try {
       const { error } = await supabase.rpc("set_pin", { _pin: pin });
       if (error) throw error;
-      sessionStorage.setItem("dravix_pin_unlocked", "1");
+      sessionStorage.setItem("numa_pin_unlocked", "1");
       window.history.replaceState({}, "", window.location.pathname);
       location.reload();
     } catch (error) {
@@ -90,14 +90,14 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
     <main className="flex min-h-screen items-center justify-center px-5 py-14">
       <div className="surface-card w-full max-w-md p-8">
         <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">🔐</div>
-        <h1 className="text-center text-2xl font-extrabold">{isReset ? "Recuperar senha" : isCreate ? "Crie sua senha" : "Digite sua senha"}</h1>
+        <h1 className="text-center text-2xl font-extrabold">{isReset ? "Recuperar senha" : isCreate ? "Crie seu PIN" : "Digite seu PIN"}</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          {isReset ? "Crie uma nova senha de 4 dígitos para voltar a acessar o Diário Financeiro." : isCreate ? "Depois da validação da compra, crie uma senha de 4 dígitos." : "Use sua senha de 4 dígitos para acessar o Diário Financeiro."}
+          {isReset ? "Crie um novo PIN de 4 dígitos para acessar o Numa." : isCreate ? "Crie um PIN de 4 dígitos para proteger seus dados." : "Use sua PIN de 4 dígitos para acessar o Diário Financeiro."}
         </p>
         <Input className="mt-6 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="••••" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))} />
-        {(isCreate || isReset) && <Input className="mt-3 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="Confirme a senha" value={confirm} onChange={(e) => setConfirm(e.target.value.replace(/\D/g, "").slice(0, 4))} />}
+        {(isCreate || isReset) && <Input className="mt-3 text-center text-2xl tracking-[0.5em]" inputMode="numeric" maxLength={4} type="password" placeholder="Confirme o PIN" value={confirm} onChange={(e) => setConfirm(e.target.value.replace(/\D/g, "").slice(0, 4))} />}
         <Button className="mt-4 w-full" size="lg" variant="brand" disabled={busy || pin.length !== 4 || ((isCreate || isReset) && confirm.length !== 4)} onClick={isCreate || isReset ? createOrReset : unlock}>
-          {isReset ? "Salvar nova senha" : isCreate ? "Criar senha" : "Entrar"}
+          {isReset ? "Salvar novo PIN" : isCreate ? "Criar PIN" : "Entrar"}
         </Button>
         {!isReset && !isCreate && <button className="mt-4 w-full text-sm font-semibold text-primary" onClick={forgot}>Recuperar senha</button>}
         <p className="mt-5 text-center text-xs text-muted-foreground">E-mail: {email}</p>
