@@ -1,10 +1,10 @@
-// Supabase client configuration for the Dravix production project.
+// Numa browser client. Only the publishable key belongs in the browser.
 // The publishable key is safe for browser use; never put a service-role/secret key here.
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 
-const SUPABASE_URL = 'https://okdvshuhkqrscpwcmqat.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_x3L3Fm8eBRBpHjKtoURMSQ_6U92FDYo';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 function createSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {
@@ -27,6 +27,9 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function createSupabaseClient() {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY. Configure the Numa environment.');
+  }
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {
       fetch: createSupabaseFetch(SUPABASE_PUBLISHABLE_KEY),
