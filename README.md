@@ -12,6 +12,10 @@ Plataforma SaaS de gestão financeira pessoal.
 - Supabase Auth + PostgreSQL + RLS
 - Vercel para hospedagem
 
+## Configuração
+
+Copie `.env.example` para `.env` e preencha as variáveis do Supabase. Nunca versione `.env` nem exponha `SUPABASE_SERVICE_ROLE_KEY` no navegador.
+
 ## Desenvolvimento
 
 ```bash
