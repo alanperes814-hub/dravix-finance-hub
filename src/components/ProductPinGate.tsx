@@ -69,7 +69,7 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
       window.history.replaceState({}, "", window.location.pathname);
       location.reload();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível salvar a senha.");
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar o PIN.");
     } finally {
       setBusy(false);
     }
@@ -90,7 +90,7 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
     <main className="flex min-h-screen items-center justify-center px-5 py-14">
       <div className="surface-card w-full max-w-md p-8">
         <div className="mx-auto mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">🔐</div>
-        <h1 className="text-center text-2xl font-extrabold">{isReset ? "Recuperar senha" : isCreate ? "Crie seu PIN" : "Digite seu PIN"}</h1>
+        <h1 className="text-center text-2xl font-extrabold">{isReset ? "Recuperar PIN" : isCreate ? "Crie seu PIN" : "Digite seu PIN"}</h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
           {isReset ? "Crie um novo PIN de 4 dígitos para acessar o Numa." : isCreate ? "Crie um PIN de 4 dígitos para proteger seus dados." : "Use sua PIN de 4 dígitos para acessar o Diário Financeiro."}
         </p>
@@ -99,7 +99,7 @@ export function ProductPinGate({ children }: { children: React.ReactNode }) {
         <Button className="mt-4 w-full" size="lg" variant="brand" disabled={busy || pin.length !== 4 || ((isCreate || isReset) && confirm.length !== 4)} onClick={isCreate || isReset ? createOrReset : unlock}>
           {isReset ? "Salvar novo PIN" : isCreate ? "Criar PIN" : "Entrar"}
         </Button>
-        {!isReset && !isCreate && <button className="mt-4 w-full text-sm font-semibold text-primary" onClick={forgot}>Recuperar senha</button>}
+        {!isReset && !isCreate && <button className="mt-4 w-full text-sm font-semibold text-primary" onClick={forgot}>Recuperar PIN</button>}
         <p className="mt-5 text-center text-xs text-muted-foreground">E-mail: {email}</p>
       </div>
     </main>
