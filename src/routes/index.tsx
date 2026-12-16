@@ -11,12 +11,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Registre entradas e gastos, acompanhe totais do dia, mês e ano e proteja tudo com um PIN de 4 dígitos.",
+          "Organize suas finanças, acompanhe sua evolução e tenha mais clareza sobre seu dinheiro.",
       },
       { property: "og:title", content: "Numa" },
       {
         property: "og:description",
-        content: "Registre entradas e gastos e acompanhe seus totais com segurança por PIN.",
+        content: "Tenha suas finanças organizadas em um só lugar.",
       },
     ],
   }),
@@ -45,8 +45,7 @@ function Index() {
         <span className="text-gradient-brand">Numa</span>
       </h1>
       <p className="mt-6 max-w-xl text-lg font-medium text-muted-foreground">
-        Registre cada entrada e cada gasto, veja quanto saiu no dia, no mês e no ano — e mantenha
-        tudo trancado com um PIN de 4 dígitos.
+        Organize suas finanças, acompanhe sua evolução e tenha mais clareza sobre seu dinheiro.
       </p>
 
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
