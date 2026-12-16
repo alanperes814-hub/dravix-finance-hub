@@ -105,7 +105,7 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 py-14">
       <div className="w-full max-w-md">
-        <Link to="/" className="mb-8 block text-center text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">Dravix</Link>
+        <Link to="/" className="mb-8 block text-center text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">Numa</Link>
         <div className="surface-card p-8">
           <h1 className="text-3xl font-extrabold">{title}</h1>
           <p className="mt-2 text-sm font-medium text-muted-foreground">
