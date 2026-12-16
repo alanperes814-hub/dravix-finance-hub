@@ -7,13 +7,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Diário Financeiro Dravix — Controle diário de gastos" },
+      { title: "Numa — Gestão financeira pessoal" },
       {
         name: "description",
         content:
           "Registre entradas e gastos, acompanhe totais do dia, mês e ano e proteja tudo com um PIN de 4 dígitos.",
       },
-      { property: "og:title", content: "Diário Financeiro Dravix" },
+      { property: "og:title", content: "Numa" },
       {
         property: "og:description",
         content: "Registre entradas e gastos e acompanhe seus totais com segurança por PIN.",
@@ -39,10 +39,10 @@ function Index() {
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center justify-center px-6 py-20 text-center">
       <span className="rounded-full border border-border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-        Dravix
+        Numa
       </span>
       <h1 className="mt-8 text-5xl font-extrabold leading-[1.05] sm:text-7xl">
-        <span className="text-gradient-brand">Diário Financeiro</span>
+        <span className="text-gradient-brand">Numa</span>
       </h1>
       <p className="mt-6 max-w-xl text-lg font-medium text-muted-foreground">
         Registre cada entrada e cada gasto, veja quanto saiu no dia, no mês e no ano — e mantenha
